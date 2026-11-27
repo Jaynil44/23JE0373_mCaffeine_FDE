@@ -5,3 +5,4 @@ node_modules/
 brief/
 *.log
 .DS_Store
+*.traineddata
