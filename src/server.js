@@ -96,9 +96,15 @@ app.use((err, req, res, next) => {
   if (err.type === 'entity.too.large') status = 413;
   let message = err instanceof HttpError ? err.message : 'Something went wrong on our side.';
   let ref = null;
+  // Database unreachable (paused Supabase, wrong DATABASE_URL, pooler down): say so, as 503.
+  const dbDown = ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'ECONNRESET', '57P01', '57P03', '53300', '28P01'].includes(err.code)
+    || /timeout exceeded when trying to connect|Connection terminated|db ping timeout/i.test(err.message || '');
+  if (status >= 500 && dbDown) status = 503;
   if (status >= 500) {
     ref = crypto.randomBytes(4).toString('hex');
-    message = `Something went wrong on our side. Please try again; if it keeps happening, quote reference ${ref}.`;
+    message = status === 503
+      ? `The database is unavailable right now, so nothing was saved. Please try again in a few minutes (reference ${ref}).`
+      : `Something went wrong on our side. Please try again; if it keeps happening, quote reference ${ref}.`;
     log.error(`unhandled error ref=${ref} ${req.method} ${req.originalUrl}: ${err.message}`, { code: err.code, stack: (err.stack || '').split('\n').slice(0, 4).join(' | ') });
   } else if (status !== 401 && status !== 404) {
     log.warn(`${status} ${req.method} ${req.originalUrl}: ${message}`, req.user ? { user: req.user.username } : undefined);
