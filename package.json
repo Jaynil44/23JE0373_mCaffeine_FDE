@@ -1,0 +1,29 @@
+{
+  "name": "po-approvals",
+  "version": "1.0.0",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:setup": "node scripts/seed.js",
+    "test": "node --test test/"
+  },
+  "description": "PEP Brands PO upload, check and approval tool",
+  "dependencies": {
+    "@supabase/supabase-js": "2.47.10",
+    "bcryptjs": "2.4.3",
+    "cookie-parser": "1.4.7",
+    "dotenv": "16.4.7",
+    "ejs": "3.1.10",
+    "express": "4.21.2",
+    "jsonwebtoken": "9.0.2",
+    "multer": "2.0.2",
+    "pdf-parse": "1.1.1",
+    "pg": "8.13.1",
+    "tesseract.js": "5.1.1"
+  },
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  }
+}
