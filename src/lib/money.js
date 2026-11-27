@@ -30,7 +30,7 @@ function parseQuantity(input) {
   const s = String(input).trim().replace(/,/g, '');
   if (!/^-?\d+$/.test(s)) return null;
   const n = Number(s);
-  return Number.isSafeInteger(n) ? n : null;
+  return Number.isSafeInteger(n) && Math.abs(n) <= 2147483647 ? n : null; // fits the INTEGER column
 }
 
 // 12450000 -> "1,24,500.00" (Indian digit grouping)

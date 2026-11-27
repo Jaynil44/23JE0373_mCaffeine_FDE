@@ -42,7 +42,7 @@ cp .env.example .env        # fill in: Supabase Session-pooler DATABASE_URL, SUP
 npm run db:setup            # creates tables + the 4 users (idempotent)
 npm start                   # http://localhost:3000
 npm test                    # 30 unit tests (node --test), no DB needed
-bash scripts/verify.sh http://localhost:3000   # 91 end-to-end checks (or no argument = live URL)
+bash scripts/verify.sh http://localhost:3000   # 99 end-to-end checks (or no argument = live URL)
 ```
 Supabase setup: create a **private** Storage bucket named `po-pdfs`. Render: web service on Node 22, build `npm ci --omit=dev`, start `node src/server.js`, health check path `/health`, and the env vars from `.env.example` plus `NODE_ENV=production`.
 
@@ -134,7 +134,7 @@ All authorization decisions sit in one pure function, `authorize(action, user, p
 
 - **Parser:** rule-based and tuned to the label variants and table shapes seen (2 templates). Unknown layouts may need manual entry. Next: a template registry, or an LLM extractor whose output still goes through the same checks.
 - **OCR:** single-image JPEG pages only, about 25 s on the free CPU, one at a time, and synchronous within the request. Next: a background job queue, rasterising other image types, and deskew.
-- **Security:** no login rate-limiting or account lockout; CSRF protection relies on SameSite=Lax cookies (no tokens). Postgres TLS is encrypted but not CA-pinned (`rejectUnauthorized:false`); next step is to pin Supabase's CA certificate.
+- **Security:** no login rate-limiting or account lockout; logout clears the cookie but a copied JWT stays valid until it expires (8 h) — next: a `token_version` column checked on each request; CSRF protection relies on SameSite=Lax cookies (no tokens). Postgres TLS is encrypted but not CA-pinned (`rejectUnauthorized:false`); next step is to pin Supabase's CA certificate.
 - **Product:** no user admin, password reset, email notifications, multi-level approval or approval limits by amount.
 - **Deploys:** the Render service was created through the API from the public repo, so deploys are triggered from the dashboard ("Manual Deploy") or the API rather than on push.
 

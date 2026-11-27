@@ -26,6 +26,8 @@ test('quantity is a whole number, commas allowed', () => {
   assert.equal(parseQuantity('500'), 500);
   assert.equal(parseQuantity('2.5'), null);
   assert.equal(parseQuantity('EE'), null);
+  assert.equal(parseQuantity('3000000000'), null); // larger than the INTEGER column
+  assert.equal(parseQuantity('2147483647'), 2147483647);
 });
 
 test('formatPaise uses Indian grouping', () => {

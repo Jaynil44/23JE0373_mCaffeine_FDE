@@ -151,6 +151,19 @@ check "renaming a draft to an existing number" 400 "$(fill_po creator1 "$B" "tes
 check_has "message says it already exists" "already exists" "$TMP/body"
 check_not "message doesn't reveal the owner" "creator1\|Creator One" "$TMP/body"
 
+echo "-- Malformed input never crashes (no 500s)"
+check "quantity too large for the column" 400 "$(fill_po creator1 "$B" "TEST-$RUN-B" 1000 3000000000 100 1000)"
+check_has "explains the quantity limit" "whole number up to" "$TMP/body"
+check "NUL byte in vendor name is stripped" 200 "$(req creator1 POST "/pos/$B" --data "po_number=TEST-$RUN-B&vendor_name=Acme%00Ltd&total=1000")"
+check "array instead of text for po_number" 200 "$(req creator1 POST "/pos/$B" --data "po_number[]=X&po_number[]=Y&vendor_name=Acme")"
+check "very long invalid date is answered (message trimmed)" 400 "$(req creator1 POST "/pos/$B" --data-urlencode "po_date=$(printf 'x%.0s' $(seq 1 3000))")"
+check "echoed value is capped" 1 "$(grep -c 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…' "$TMP/body")"
+Q=$(new_po creator1)
+fill_po creator1 "$Q" "TEST-$RUN-Q" 1000 10 100 1000 >/dev/null
+req creator1 POST "/pos/$Q/submit" >/dev/null
+check "JSON object as reject reason is not a reason" 400 "$(req approver1 POST "/pos/$Q/reject" -H 'Content-Type: application/json' --data '{"reason":{}}')"
+check "JSON string reason works" 200 "$(req approver1 POST "/pos/$Q/reject" -H 'Content-Type: application/json' --data '{"reason":"Wrong vendor"}')"
+
 echo "-- Sample PDFs"
 up() { req "$1" POST /pos/upload -F "pdf=@$ROOT/samples/$2"; }
 check "upload sample_1" 201 "$(up creator1 sample_1_digital.pdf)"

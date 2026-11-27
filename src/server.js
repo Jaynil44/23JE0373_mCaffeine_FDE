@@ -100,6 +100,8 @@ app.use((err, req, res, next) => {
   const dbDown = ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'ECONNRESET', '57P01', '57P03', '53300', '28P01'].includes(err.code)
     || /timeout exceeded when trying to connect|Connection terminated|db ping timeout/i.test(err.message || '');
   if (status >= 500 && dbDown) status = 503;
+  // Postgres data errors (22xxx: value out of range, invalid text...) mean bad input, not a server fault.
+  if (status >= 500 && /^22/.test(err.code || '')) { status = 400; message = 'Some of the values entered are not valid. Please check the numbers and text, then try again.'; }
   if (status >= 500) {
     ref = crypto.randomBytes(4).toString('hex');
     message = status === 503

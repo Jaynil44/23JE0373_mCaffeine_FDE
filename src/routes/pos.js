@@ -22,34 +22,47 @@ const setFlash = (res, kind, text) => res.cookie('flash', JSON.stringify({ kind,
 
 // Turn the edit form into typed values. Unparseable input becomes null (then flagged by the
 // checks) and is reported back so the user knows why a field emptied.
+// Only plain strings count as input: arrays/objects (po_number[]=x, JSON {"a":{}}) become ''.
+// Control characters (incl. NUL, which Postgres rejects) are removed and length is capped.
+function text(v, max = 500) {
+  if (typeof v !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
+}
+const echo = (v) => (v.length > 40 ? v.slice(0, 40) + '…' : v); // never copy long input into messages/cookies
+
 function parseForm(body) {
   const notes = [];
-  const poDate = parseDate(body.po_date);
-  if (body.po_date && !poDate) notes.push(`Date "${body.po_date}" wasn't understood; use DD-MM-YYYY.`);
-  const total = parseMoneyToPaise(body.total);
-  if (body.total && total === null) notes.push(`PO total "${body.total}" isn't a valid amount.`);
-  const rawLines = Array.isArray(body.lines) ? body.lines : Object.values(body.lines || {});
+  const dateIn = text(body.po_date, 100);
+  const poDate = parseDate(dateIn);
+  if (dateIn && !poDate) notes.push(`Date "${echo(dateIn)}" wasn't understood; use DD-MM-YYYY.`);
+  const totalIn = text(body.total, 100);
+  const total = parseMoneyToPaise(totalIn);
+  if (totalIn && total === null) notes.push(`PO total "${echo(totalIn)}" isn't a valid amount.`);
+  const rawLines = (Array.isArray(body.lines) ? body.lines : Object.values(body.lines && typeof body.lines === 'object' ? body.lines : {})).slice(0, 200);
   const lineItems = [];
-  for (const l of rawLines) {
-    if (!l || ![l.sku, l.description, l.quantity, l.unit_price, l.line_total].some((v) => v && String(v).trim())) continue;
+  for (const raw of rawLines) {
+    if (!raw || typeof raw !== 'object') continue;
+    const l = { sku: text(raw.sku, 64), description: text(raw.description, 500), quantity: text(raw.quantity, 30), unit_price: text(raw.unit_price, 30), line_total: text(raw.line_total, 30) };
+    if (!Object.values(l).some(Boolean)) continue;
     const n = lineItems.length + 1;
     const item = {
-      sku: String(l.sku || '').trim().toUpperCase().slice(0, 64) || null,
-      description: String(l.description || '').trim().slice(0, 500) || null,
+      sku: l.sku.toUpperCase() || null,
+      description: l.description || null,
       quantity: parseQuantity(l.quantity),
       unit_price_paise: parseMoneyToPaise(l.unit_price),
       line_total_paise: parseMoneyToPaise(l.line_total),
     };
-    if (l.quantity && item.quantity === null) notes.push(`Line ${n}: quantity "${l.quantity}" must be a whole number.`);
-    if (l.unit_price && item.unit_price_paise === null) notes.push(`Line ${n}: unit price "${l.unit_price}" isn't a valid amount.`);
-    if (l.line_total && item.line_total_paise === null) notes.push(`Line ${n}: line total "${l.line_total}" isn't a valid amount.`);
+    if (l.quantity && item.quantity === null) notes.push(`Line ${n}: quantity "${echo(l.quantity)}" must be a whole number up to 2,147,483,647.`);
+    if (l.unit_price && item.unit_price_paise === null) notes.push(`Line ${n}: unit price "${echo(l.unit_price)}" isn't a valid amount.`);
+    if (l.line_total && item.line_total_paise === null) notes.push(`Line ${n}: line total "${echo(l.line_total)}" isn't a valid amount.`);
     lineItems.push(item);
   }
   return {
     fields: {
-      po_number: normalisePoNumber(String(body.po_number || '').slice(0, 64)),
+      po_number: normalisePoNumber(text(body.po_number, 64)),
       po_date: poDate,
-      vendor_name: String(body.vendor_name || '').trim().slice(0, 200) || null,
+      vendor_name: text(body.vendor_name, 200) || null,
       total_paise: total,
       line_items: lineItems,
     },

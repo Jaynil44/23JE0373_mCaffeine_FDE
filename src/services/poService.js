@@ -157,7 +157,9 @@ async function decide(user, id, decision, reasonRaw) {
   const action = decision === 'approve' ? 'APPROVE' : 'REJECT';
   // Rule 2 first: a non-approver gets 403 without us even looking the PO up.
   if (!isApprover(user)) throw new HttpError(403, 'Only Approvers can approve or reject POs.');
-  const reason = String(reasonRaw || '').trim().slice(0, 1000);
+  // Only a real non-empty string counts as a reason ({"reason":{}} must not become "[object Object]").
+  // eslint-disable-next-line no-control-regex
+  const reason = typeof reasonRaw === 'string' ? reasonRaw.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, 1000) : '';
   return db.tx(async (c) => {
     const po = await loadPo(c, id);
     enforce(authorize(decision, user, po)); // 404 / 403 own PO / 409 not SUBMITTED

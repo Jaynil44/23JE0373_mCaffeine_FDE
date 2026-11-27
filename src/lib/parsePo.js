@@ -172,7 +172,9 @@ function parseLineItems(lines, warnings) {
 
 // Main entry: text -> { po_number, po_date, vendor_name, total_paise, line_items, warnings }
 function parsePo(text) {
-  const lines = String(text || '').split(/\r?\n/).map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim());
+  // NUL / control chars from odd PDFs would be rejected by Postgres; drop them first.
+  // eslint-disable-next-line no-control-regex
+  const lines = String(text || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').split(/\r?\n/).map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim());
   const warnings = [];
   const result = {
     po_number: findPoNumber(lines),
