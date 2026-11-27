@@ -1,0 +1,32 @@
+PEP BRANDS                                    PURCHASE ORDER
+
+Procurement Department                                                                                                 Original for Vendor
+
+Purchase Order No.                                  Order Date                                            Currency
+
+PO-2026-005                   22/11/2026                    INR (Rs.)
+
+SUPPLIER                                                          DELIVER TO
+
+Green Leaf Naturals                                            PEP Brands - Bhiwandi Warehouse
+
+14 Industrial Estate, Phase II                                             Gala 21, Rajlaxmi Complex, Kalher
+
+Baddi, Himachal Pradesh 173205                                       Bhiwandi, Thane 421302
+
+GSTIN 02AAGFG5521K1ZQ                                                    Payment terms: 30 days from GRN
+
+Sr.      Item Code       Item Description                                          Qty        Rate (Rs.)         Amount (Rs.)
+1        HY-305           Niacinamide Face Toner 150ml                             600              88.00               52,800.00
+2        HY-311            Ceramide Moisturiser 50g                                     450             132.00                59,400.00
+3        MC-042          Coffee Lip Balm 4.5g                                       1,200              28.50               34,200.00
+4        HY-320            Hyaluronic Sheet Mask 25ml                                  1,000               45.00                45,000.00
+
+Amount in words: Rupees One Lakh Ninety-One Thousand Four Hundred Only                      Grand Total Rs. 1,91,400.00
+
+Notes:
+
+1. Quote the Purchase Order No. on every invoice and delivery challan.
+2. Goods are subject to quality inspection at the warehouse.
+
+For PEP Brands — Authorised Signatory
