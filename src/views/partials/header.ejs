@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · PEP PO Desk</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">PEP Brands · PO Desk</a>
+  <% if (user) { %>
+    <nav>
+      <% if (user.roles.includes('CREATOR')) { %><a href="/pos/new">+ New PO</a><% } %>
+      <span class="who"><%= user.display_name %> <small>(<%= user.roles.join(' + ').toLowerCase() %>)</small></span>
+      <form method="post" action="/logout" class="inline"><button class="link">Log out</button></form>
+    </nav>
+  <% } %>
+</header>
+<main>
+<% if (flash) { %><div class="flash <%= flash.kind %>"><%= flash.text %></div><% } %>

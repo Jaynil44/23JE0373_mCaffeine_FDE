@@ -1,0 +1,47 @@
+:root { --ink: #1d2433; --muted: #667085; --line: #e4e7ec; --bg: #f6f7f9; --brand: #6b3e26; --ok: #067647; --bad: #b42318; --warn: #b54708; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+a { color: var(--brand); }
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 20px; background: #fff; border-bottom: 1px solid var(--line); }
+.top nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { font-weight: 700; text-decoration: none; color: var(--brand); }
+.who small { color: var(--muted); }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.foot { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+.narrow { max-width: 460px; margin: 40px auto; }
+h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 17px; margin: 4px 0 12px; }
+label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 13px; }
+input, textarea { display: block; width: 100%; margin-top: 4px; padding: 7px 9px; font: inherit; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; }
+td input { margin: 0; min-width: 60px; }
+button, .button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #d0d5dd; background: #fff; cursor: pointer; text-decoration: none; color: var(--ink); display: inline-block; }
+button.primary, .button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+button.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+button.link { border: 0; background: none; color: var(--brand); padding: 0; text-decoration: underline; }
+button:disabled { opacity: .6; cursor: wait; }
+form.inline { display: inline; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; }
+dl.grid dt { font-size: 12px; color: var(--muted); } dl.grid dd { margin: 0 0 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.num { text-align: right; } td.num input { text-align: right; }
+.muted { color: var(--muted); } .small { font-size: 12px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; vertical-align: middle; background: #eef0f3; }
+.s-draft { background: #eef0f3; } .s-submitted { background: #fef0c7; color: #93370d; } .s-approved { background: #d1fadf; color: var(--ok); } .s-rejected { background: #fee4e2; color: var(--bad); }
+.m-text_layer { background: #d1e9ff; } .m-ocr { background: #ebe9fe; } .m-manual { background: #eef0f3; }
+.flash { padding: 10px 12px; border-radius: 8px; margin: 10px 0; border: 1px solid; }
+.flash.ok { background: #ecfdf3; border-color: #abefc6; } .flash.error { background: #fef3f2; border-color: #fecdca; }
+.flash.info { background: #eff8ff; border-color: #b2ddff; } .flash.warn { background: #fffaeb; border-color: #fedf89; }
+.checks { padding: 10px 12px; border-radius: 8px; margin-top: 10px; }
+.checks.ok { background: #ecfdf3; } .checks.bad { background: #fef3f2; }
+.checks ul { margin: 6px 0 0; padding-left: 20px; }
+.invalid input, .invalid dd, td.invalid { border-color: var(--bad) !important; background: #fff5f4; color: var(--bad); }
+.err { display: block; color: var(--bad); font-size: 12px; font-weight: 500; margin-top: 2px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.decide-grid { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: end; }
+@media (max-width: 640px) { .decide-grid { grid-template-columns: 1fr; } }
+.danger-zone { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }

@@ -1,0 +1,149 @@
+<%- include('partials/header') %>
+<%
+  const fe = checks.fieldErrors;
+  const money = (p) => (p === null || p === undefined) ? '' : formatPaise(p, { symbol: false });
+  const methodLabel = { text_layer: 'Read from PDF text', ocr: 'Read with OCR', manual: 'Entered by hand' }[po.extraction_method];
+%>
+<section class="card">
+  <div class="row-between">
+    <h1><%= po.po_number || ('Draft #' + po.id) %> <%- include('partials/status', { status: po.status }) %></h1>
+    <a href="/">← All POs</a>
+  </div>
+  <p class="muted small">
+    Created by <b><%= creator.display_name %></b> on <%= new Date(po.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %> IST ·
+    Extraction: <span class="badge m-<%= po.extraction_method %>"><%= po.extraction_method %></span> <%= methodLabel %>
+    <% if (po.pdf_path) { %> · <a href="/pos/<%= po.id %>/pdf" target="_blank" rel="noopener">Open original PDF<%= po.original_filename ? ' (' + po.original_filename + ')' : '' %></a><% } %>
+  </p>
+  <% if (po.extraction_message && po.status === 'DRAFT') { %>
+    <div class="flash <%= po.extraction_method === 'manual' && po.pdf_path ? 'warn' : 'info' %>"><%= po.extraction_message %></div>
+  <% } %>
+  <% if (po.status === 'REJECTED' && po.rejection_reason) { %>
+    <div class="flash error"><b>Rejected:</b> <%= po.rejection_reason %><% if (canEdit) { %> Fix the PO below and submit it again.<% } %></div>
+  <% } %>
+  <% if (banner) { %><div class="flash error"><%= banner %></div><% } %>
+
+  <div class="checks <%= checks.ok ? 'ok' : 'bad' %>">
+    <b><%= checks.ok ? '✓ All checks pass' : '✗ Checks failing: submit is blocked until fixed' %></b>
+    · Line items: <b><%= checks.lineItemsStatus %></b>
+    <% if (checks.calculatedTotalPaise !== null) { %> (lines add up to <%= formatPaise(checks.calculatedTotalPaise) %>)<% } %>
+    <% if (!checks.ok) { %><ul><% checks.messages.forEach(function (m) { %><li><%= m %></li><% }) %></ul><% } %>
+  </div>
+</section>
+
+<% if (canEdit) { %>
+<form method="post" action="/pos/<%= po.id %>" class="card" id="po-form">
+  <h2>PO details</h2>
+  <div class="grid">
+    <label class="<%= fe.po_number ? 'invalid' : '' %>">PO number
+      <input name="po_number" value="<%= po.po_number || '' %>" placeholder="PO-2026-001">
+      <% if (fe.po_number) { %><span class="err"><%= fe.po_number %></span><% } %></label>
+    <label class="<%= fe.po_date ? 'invalid' : '' %>">PO date (DD-MM-YYYY)
+      <input name="po_date" value="<%= formatDate(po.po_date) %>" placeholder="15-11-2026">
+      <% if (fe.po_date) { %><span class="err"><%= fe.po_date %></span><% } %></label>
+    <label class="<%= fe.vendor_name ? 'invalid' : '' %>">Vendor
+      <input name="vendor_name" value="<%= po.vendor_name || '' %>" placeholder="ABC Industries">
+      <% if (fe.vendor_name) { %><span class="err"><%= fe.vendor_name %></span><% } %></label>
+    <label class="<%= fe.total_paise ? 'invalid' : '' %>">PO total (₹)
+      <input name="total" value="<%= money(po.total_paise) %>" placeholder="1,24,500.00" inputmode="decimal">
+      <% if (fe.total_paise) { %><span class="err"><%= fe.total_paise %></span><% } %></label>
+  </div>
+
+  <h2>Line items</h2>
+  <div class="scroll">
+  <table class="lines" id="lines">
+    <thead><tr><th>#</th><th>SKU</th><th>Description</th><th class="num">Qty</th><th class="num">Unit price (₹)</th><th class="num">Line total (₹)</th><th></th></tr></thead>
+    <tbody>
+    <% (lines.length ? lines : [{}]).forEach(function (l, i) { const le = checks.lineErrors[i] || {}; %>
+      <tr>
+        <td class="muted"><%= i + 1 %></td>
+        <td><input name="lines[<%= i %>][sku]" value="<%= l.sku || '' %>" size="8"></td>
+        <td class="<%= le.description ? 'invalid' : '' %>"><input name="lines[<%= i %>][description]" value="<%= l.description || '' %>">
+          <% if (le.description) { %><span class="err"><%= le.description %></span><% } %></td>
+        <td class="num <%= le.quantity ? 'invalid' : '' %>"><input name="lines[<%= i %>][quantity]" value="<%= l.quantity === null || l.quantity === undefined ? '' : l.quantity %>" size="6" inputmode="numeric">
+          <% if (le.quantity) { %><span class="err"><%= le.quantity %></span><% } %></td>
+        <td class="num <%= le.unit_price_paise ? 'invalid' : '' %>"><input name="lines[<%= i %>][unit_price]" value="<%= money(l.unit_price_paise) %>" size="9" inputmode="decimal">
+          <% if (le.unit_price_paise) { %><span class="err"><%= le.unit_price_paise %></span><% } %></td>
+        <td class="num <%= le.line_total_paise ? 'invalid' : '' %>"><input name="lines[<%= i %>][line_total]" value="<%= money(l.line_total_paise) %>" size="11" inputmode="decimal">
+          <% if (le.line_total_paise) { %><span class="err"><%= le.line_total_paise %></span><% } %></td>
+        <td><button type="button" class="link remove-row" title="Remove line">✕</button></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+  <p><button type="button" class="link" id="add-row">+ Add line</button></p>
+
+  <div class="actions">
+    <button name="intent" value="save" class="secondary">Save draft</button>
+    <button name="intent" value="submit" class="primary"><%= po.status === 'REJECTED' ? 'Save and resubmit' : 'Save and submit for approval' %></button>
+  </div>
+  <p class="muted small">Checks run again on the server when you submit. Amounts accept ₹1,24,500.00, Rs. 124500 or 124,500.</p>
+</form>
+<% if (canDelete) { %>
+  <form method="post" action="/pos/<%= po.id %>/delete" class="card danger-zone" onsubmit="return confirmDelete(this)">
+    <span class="muted small">Uploaded the wrong file or a duplicate? Drafts that were never submitted can be deleted.</span>
+    <button class="danger">Delete this draft</button>
+  </form>
+<% } %>
+<script src="/po.js"></script>
+<% } else { %>
+<section class="card">
+  <h2>PO details <small class="muted">(read-only<%= po.status === 'SUBMITTED' || po.status === 'APPROVED' ? ': locked while ' + po.status : '' %>)</small></h2>
+  <dl class="grid">
+    <div class="<%= fe.po_number ? 'invalid' : '' %>"><dt>PO number</dt><dd><%= po.po_number || '—' %></dd></div>
+    <div class="<%= fe.po_date ? 'invalid' : '' %>"><dt>PO date</dt><dd><%= formatDate(po.po_date) || '—' %></dd></div>
+    <div class="<%= fe.vendor_name ? 'invalid' : '' %>"><dt>Vendor</dt><dd><%= po.vendor_name || '—' %></dd></div>
+    <div class="<%= fe.total_paise ? 'invalid' : '' %>"><dt>PO total</dt><dd><%= po.total_paise === null ? '—' : formatPaise(po.total_paise) %></dd></div>
+  </dl>
+  <div class="scroll">
+  <table class="list">
+    <thead><tr><th>#</th><th>SKU</th><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Line total</th></tr></thead>
+    <tbody>
+    <% if (!lines.length) { %><tr><td colspan="6" class="muted">No line items.</td></tr><% } %>
+    <% lines.forEach(function (l, i) { const le = checks.lineErrors[i] || {}; %>
+      <tr>
+        <td><%= i + 1 %></td><td><%= l.sku %></td><td><%= l.description %></td>
+        <td class="num <%= le.quantity ? 'invalid' : '' %>"><%= l.quantity %></td>
+        <td class="num <%= le.unit_price_paise ? 'invalid' : '' %>"><%= l.unit_price_paise === null ? '' : formatPaise(l.unit_price_paise) %></td>
+        <td class="num <%= le.line_total_paise ? 'invalid' : '' %>"><%= l.line_total_paise === null ? '' : formatPaise(l.line_total_paise) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</section>
+<% } %>
+
+<% if (canDecide) { %>
+<section class="card decide">
+  <h2>Decision</h2>
+  <div class="decide-grid">
+    <form method="post" action="/pos/<%= po.id %>/approve">
+      <button class="primary">Approve</button>
+    </form>
+    <form method="post" action="/pos/<%= po.id %>/reject">
+      <label>Reason for rejection (required)
+        <textarea name="reason" rows="2" required maxlength="1000" placeholder="e.g. Unit price for MC-014 doesn't match the quote"></textarea></label>
+      <button class="danger">Reject</button>
+    </form>
+  </div>
+</section>
+<% } else if (ownPoAwaitingOthers) { %>
+<section class="card"><p class="muted">You created this PO, so another approver must decide it.</p></section>
+<% } %>
+
+<section class="card">
+  <h2>Action history</h2>
+  <% if (!history.length) { %><p class="muted">No actions yet (the PO has not been submitted).</p><% } else { %>
+  <table class="list">
+    <thead><tr><th>When (IST)</th><th>Who</th><th>Action</th><th>Remark</th></tr></thead>
+    <tbody>
+    <% history.forEach(function (h) { %>
+      <tr><td><%= new Date(h.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td><td><%= h.display_name %> (<%= h.username %>)</td>
+          <td><%= h.action %></td><td><%= h.remark || '' %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

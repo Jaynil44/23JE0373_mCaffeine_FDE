@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<section class="card narrow">
+  <h1>New purchase order</h1>
+  <p>Upload the PO PDF. The tool reads it and fills in a draft for you to check. Nothing is sent for approval until you press <b>Submit</b>.</p>
+  <form method="post" action="/pos/upload" enctype="multipart/form-data" id="upload-form">
+    <label>PO PDF (max 5 MB) <input type="file" name="pdf" accept="application/pdf,.pdf" required></label>
+    <button class="primary" id="upload-btn">Upload and read</button>
+    <p class="muted small">Digital PDFs take a few seconds.<% if (ocrEnabled) { %> Scanned PDFs are read with OCR, which can take up to a minute.<% } %></p>
+  </form>
+  <hr>
+  <form method="post" action="/pos/manual">
+    <p>No PDF? <button class="link">Enter a PO by hand</button></p>
+  </form>
+</section>
+<script>
+  document.getElementById('upload-form').addEventListener('submit', function () {
+    var b = document.getElementById('upload-btn'); b.disabled = true; b.textContent = 'Reading the PDF…';
+  });
+</script>
+<%- include('partials/footer') %>

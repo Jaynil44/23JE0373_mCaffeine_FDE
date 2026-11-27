@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+<% function table(rows, opts) { %>
+  <% if (!rows.length) { %><p class="muted"><%= opts.empty %></p><% } else { %>
+  <div class="scroll"><table class="list">
+    <thead><tr><th>PO number</th><th>Date</th><th>Vendor</th><th class="num">Total</th><th>Status</th><% if (opts.creator) { %><th>Created by</th><% } %><th>Updated</th></tr></thead>
+    <tbody>
+    <% rows.forEach(function (p) { %>
+      <tr>
+        <td><a href="/pos/<%= p.id %>"><%= p.po_number || ('Draft #' + p.id) %></a><% if (opts.flagOwn && p.creator_id === user.id) { %> <small class="muted">(yours: another approver must decide)</small><% } %></td>
+        <td><%= formatDate(p.po_date) %></td>
+        <td><%= p.vendor_name || '' %></td>
+        <td class="num"><%= p.total_paise === null ? '' : formatPaise(p.total_paise) %></td>
+        <td><%- include('partials/status', { status: p.status }) %></td>
+        <% if (opts.creator) { %><td><%= p.creator_name %></td><% } %>
+        <td class="muted small"><%= new Date(p.updated_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+<% } %>
+
+<% if (user.roles.includes('APPROVER')) { %>
+  <section class="card">
+    <h2>Waiting for your decision (<%= lists.queue.length %>)</h2>
+    <% table(lists.queue, { empty: 'Nothing is waiting for approval.', creator: true, flagOwn: true }) %>
+  </section>
+<% } %>
+<% if (user.roles.includes('CREATOR')) { %>
+  <section class="card">
+    <div class="row-between"><h2>My purchase orders</h2><a class="button primary" href="/pos/new">+ New PO</a></div>
+    <% table(lists.mine, { empty: 'You have not created any POs yet.' }) %>
+  </section>
+<% } %>
+<% if (user.roles.includes('APPROVER')) { %>
+  <section class="card">
+    <h2>Recently decided</h2>
+    <% table(lists.decided, { empty: 'No decisions yet.', creator: true }) %>
+  </section>
+<% } %>
+<%- include('partials/footer') %>
