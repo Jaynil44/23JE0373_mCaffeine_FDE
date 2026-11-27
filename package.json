@@ -6,7 +6,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:setup": "node scripts/seed.js",
-    "test": "node --test test/"
+    "test": "node --test"
   },
   "description": "PEP Brands PO upload, check and approval tool",
   "dependencies": {
