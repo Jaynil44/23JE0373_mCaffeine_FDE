@@ -1,0 +1,118 @@
+Verifying https://po-approvals-23je0373.onrender.com (run 1795798449)
+-- waking the service (free tier may take up to a minute)
+PASS  /health returns 200 (got 200)
+PASS  /health reports db ok
+-- Rule 1: no login -> 401
+PASS  GET / without login (got 401)
+PASS  GET /pos/1 without login (got 401)
+PASS  POST approve without login (got 401)
+PASS  forged session cookie (got 401)
+PASS  wrong password (got 401)
+PASS  login creator1 (got 200)
+PASS  login creator2 (got 200)
+PASS  login approver1 (got 200)
+PASS  login lead1 (got 200)
+-- Checks block submit
+PASS  draft with mismatched totals is still saved (got 200)
+PASS  submit blocked by failing checks (got 400)
+PASS  error explains the PO total mismatch
+PASS  submit of an empty draft blocked (got 400)
+-- Rule 4: creators only see their own POs (404, not 403)
+PASS  creator1 fills a valid draft (₹ / Rs. formats) (got 200)
+PASS  creator2 opens creator1's PO (got 404)
+PASS  creator2 edits creator1's PO (got 404)
+PASS  creator2 submits creator1's PO (got 404)
+PASS  creator2 opens creator1's PDF link (got 404)
+PASS  creator2's list doesn't include creator1's PO
+PASS  approver1 can't open creator1's DRAFT (got 404)
+-- Submit, then locked
+PASS  creator1 submits valid PO (got 200)
+PASS  edit of a SUBMITTED PO (got 409)
+PASS  second submit (got 409)
+-- Rule 2 + 7: only approvers decide; approvers don't edit
+PASS  creator1 approves (not an approver) (got 403)
+PASS  creator2 rejects (not an approver) (got 403)
+PASS  approver1 edits PO contents (got 403)
+PASS  approver1's queue shows the SUBMITTED PO
+-- Rule 6 + 5: reason required; atomic single decision
+PASS  reject without reason (got 400)
+PASS  reject with blank reason (got 400)
+PASS  approver1 approves SUBMITTED PO (got 200)
+PASS  second approve (got 409)
+PASS  reject after approval (got 409)
+PASS  edit of an APPROVED PO (got 409)
+PASS  delete of an APPROVED PO (got 409)
+PASS  history has SUBMIT
+PASS  history has APPROVE by approver1
+-- Rule 3: nobody decides their own PO (lead1 = Creator + Approver)
+PASS  lead1 submits own PO (got 200)
+PASS  lead1 approves own PO (got 403)
+PASS  lead1 rejects own PO (got 403)
+PASS  lead1 approves someone else's PO (got 200)
+PASS  approver1 approves lead1's PO (got 200)
+-- Atomic approve: two approvers click at the same moment
+PASS  simultaneous approvals: exactly one wins, the other gets 409 (got 200 409)
+PASS  only one APPROVE written to history (got 1)
+-- Browser pages render (HTML)
+PASS  HTML / (got 200)
+PASS  HTML /pos/new (got 200)
+PASS  HTML /pos/69 (got 200)
+PASS  HTML /pos/72 (got 200)
+PASS  PO page shows action history
+PASS  no stack traces in pages
+PASS  HTML 404 page for unknown id (got 404)
+PASS  404 page has no stack trace
+-- Reject -> edit -> resubmit
+PASS  approver1 rejects with reason (got 200)
+PASS  creator1 edits REJECTED PO (got 200)
+PASS  creator1 resubmits (got 200)
+PASS  history has REJECT with reason
+PASS  history has RESUBMIT
+-- Duplicate PO numbers (DB unique constraint)
+PASS  renaming a draft to an existing number (got 400)
+PASS  message says it already exists
+PASS  message doesn't reveal the owner
+-- Malformed input never crashes (no 500s)
+PASS  quantity too large for the column (got 400)
+PASS  explains the quantity limit
+PASS  NUL byte in vendor name is stripped (got 200)
+PASS  array instead of text for po_number (got 200)
+PASS  very long invalid date is answered (message trimmed) (got 400)
+PASS  echoed value is capped (got 1)
+PASS  JSON object as reject reason is not a reason (got 400)
+PASS  JSON string reason works (got 200)
+-- Sample PDFs
+PASS  upload sample_1 (got 201)
+PASS  sample_1 read from text layer
+PASS  sample_1 vendor
+PASS  sample_1 date stored ISO
+PASS  sample_1 total in paise
+PASS  sample_1 has 5 line items (got 5)
+PASS  sample_1 wrapped description merged
+PASS  sample_1 checks pass (totals match)
+PASS  sample_1 all checks ok
+PASS  sample_1 original PDF opens via signed link (got 302)
+PASS  upload sample_3 (re-sent copy) (got 201)
+PASS  sample_3 flagged as duplicate
+PASS  duplicate message doesn't name the other creator
+PASS  sample_3 draft can't be submitted (got 400)
+PASS  upload sample_2 (got 201)
+PASS  sample_2 parsed P.O. # label
+PASS  sample_2 submit blocked (got 400)
+PASS  sample_2 mismatch explained
+   (sample_4 may take up to ~90 s on the free tier while OCR runs)
+PASS  upload sample_4 (garbled text layer) (got 201)
+PASS  sample_4 read with OCR: PO number
+PASS  sample_4 OCR: Grand Total
+PASS  sample_4 OCR result passes the same checks
+PASS  non-PDF upload rejected (got 400)
+PASS  approver can't upload (got 403)
+-- Cleanup: delete the sample drafts (never submitted)
+PASS  delete draft #75 (got 200)
+PASS  delete draft #77 (got 200)
+PASS  delete draft #78 (got 200)
+PASS  delete draft #79 (got 200)
+PASS  delete draft #67 (got 200)
+PASS  delete draft #68 (got 200)
+
+Result: 99 passed, 0 failed

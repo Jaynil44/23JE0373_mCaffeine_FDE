@@ -1,0 +1,69 @@
+# npm test output (2026-11-27T16:56Z)
+# Subtest: valid PO passes
+ok 1 - valid PO passes
+# Subtest: required header fields
+ok 2 - required header fields
+# Subtest: qty and unit price must be positive
+ok 3 - qty and unit price must be positive
+# Subtest: line maths within ₹1 (100 paise)
+ok 4 - line maths within ₹1 (100 paise)
+# Subtest: PO maths: ₹1,42,500 printed vs ₹1,24,500 in lines is flagged
+ok 5 - PO maths: ₹1,42,500 printed vs ₹1,24,500 in lines is flagged
+# Subtest: no line items -> "Line items not checked", never a silent pass
+ok 6 - no line items -> "Line items not checked", never a silent pass
+# Subtest: creators see only their own POs (others -> 404, not revealed)
+ok 7 - creators see only their own POs (others -> 404, not revealed)
+# Subtest: approvers see submitted/decided POs from everyone, but not drafts
+ok 8 - approvers see submitted/decided POs from everyone, but not drafts
+# Subtest: approvers never edit PO contents
+ok 9 - approvers never edit PO contents
+# Subtest: edit only while DRAFT or REJECTED; SUBMITTED/APPROVED locked (409)
+ok 10 - edit only while DRAFT or REJECTED; SUBMITTED/APPROVED locked (409)
+# Subtest: only approvers decide (403 for creators)
+ok 11 - only approvers decide (403 for creators)
+# Subtest: nobody decides their own PO, even with both roles (lead1)
+ok 12 - nobody decides their own PO, even with both roles (lead1)
+# Subtest: only SUBMITTED can be decided (second approve -> 409)
+ok 13 - only SUBMITTED can be decided (second approve -> 409)
+# Subtest: only Creators create; only never-submitted drafts can be deleted
+ok 14 - only Creators create; only never-submitted drafts can be deleted
+# Subtest: all money formats from the brief parse to the same integer paise
+ok 15 - all money formats from the brief parse to the same integer paise
+# Subtest: money keeps paise exactly (no float drift)
+ok 16 - money keeps paise exactly (no float drift)
+# Subtest: invalid money is rejected, negatives are kept negative for the checks to flag
+ok 17 - invalid money is rejected, negatives are kept negative for the checks to flag
+# Subtest: quantity is a whole number, commas allowed
+ok 18 - quantity is a whole number, commas allowed
+# Subtest: formatPaise uses Indian grouping
+ok 19 - formatPaise uses Indian grouping
+# Subtest: all date formats from the brief are day-month-year and store as ISO
+ok 20 - all date formats from the brief are day-month-year and store as ISO
+# Subtest: impossible dates are rejected
+ok 21 - impossible dates are rejected
+# Subtest: dates are found inside text and shown as DD-MM-YYYY
+ok 22 - dates are found inside text and shown as DD-MM-YYYY
+# Subtest: sample 1: all header fields, 5 lines, wrapped description merged, checks pass
+ok 23 - sample 1: all header fields, 5 lines, wrapped description merged, checks pass
+# Subtest: sample 2: "P.O. \#", INR amounts, dotted date; PO total mismatch is flagged
+ok 24 - sample 2: "P.O. \#", INR amounts, dotted date; PO total mismatch is flagged
+# Subtest: sample 3: same PO number as sample 1 ("15 Nov 2026" date)
+ok 25 - sample 3: same PO number as sample 1 ("15 Nov 2026" date)
+# Subtest: sample 4: garbled text layer is detected as unreadable (not judged by length)
+ok 26 - sample 4: garbled text layer is detected as unreadable (not judged by length)
+# Subtest: sample 4 OCR text (recorded fixture) goes through the same parser and checks
+ok 27 - sample 4 OCR text (recorded fixture) goes through the same parser and checks
+# Subtest: OCR misreads are caught: unreadable qty keeps the row but blocks submit
+ok 28 - OCR misreads are caught: unreadable qty keeps the row but blocks submit
+# Subtest: label variants: "Order No.", "Purchase Order No.", "Grand Total"
+ok 29 - label variants: "Order No.", "Purchase Order No.", "Grand Total"
+# Subtest: empty / near-empty text is unreadable
+ok 30 - empty / near-empty text is unreadable
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210.69

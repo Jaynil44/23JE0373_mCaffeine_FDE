@@ -145,4 +145,4 @@ All authorization decisions sit in one pure function, `authorize(action, user, p
 
 ## AI usage
 
-Built with Claude Code (Claude Opus) in a single session; the unedited export is in [`ai-session/`](ai-session/). No inline autocomplete was used.
+Built with Claude Code (Claude Opus) in a single session; the unedited export is in [`ai-session/`](ai-session/). One subagent was used for an independent code review; its report and the fixes are in the transcript. No inline autocomplete was used. Latest test runs: [`docs/verify-live-output.txt`](docs/verify-live-output.txt) (99/99 against the live URL) and [`docs/unit-test-output.txt`](docs/unit-test-output.txt) (30/30).
