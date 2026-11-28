@@ -6,3 +6,4 @@ brief/
 *.log
 .DS_Store
 *.traineddata
+Description_Files/
